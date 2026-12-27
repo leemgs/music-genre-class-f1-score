@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/repo-logo.svg" alt="music-genre-class-f1-score logo" width="100%">
+</p>
+
 # Welcome to my music genre classification project for final exam on 산업인공지능(SFC5015_41).
 
 I set-up a below system environment to develop a music genres classfication software:
