@@ -18,6 +18,24 @@ This repository consists of development code that classifies music genre accordi
 * Dataset: (1)Classical, (2)Hiphop, (3)Jazz, (4)Metal, (5)Pop, and (6)Rock
 
 
+### Repository structure
+```
+svm/   Classical ML pipeline
+  convert-to-wav.py          .au -> .wav with sox (deletes the .au files)
+  extract-features-FFT.py    writes <file>.fft.npy (first 10,000 FFT magnitudes)
+  extract-features-MFCC.py   writes <file>.ceps.npy (python_speech_features MFCC)
+  plot_spectrogram.py        spectrogram grid of a directory -> Spectrogram.png
+  run.sh                     copies ./genres.backup to genres.FFT / genres.MFCC and extracts features
+  train-classify-2020*.ipynb Logistic / KNN / SVM training and F1-score reports (dated runs)
+cnn/   Deep learning pipeline (notebooks, run in order)
+  01_Data_Gathering.ipynb    ../data/wavfiles -> ../data/genre.csv, ../data/genre_mel_specs.csv
+  02_Data_Cleaning.ipynb     -> ../data/genre_clean.csv, ../data/genre_mel_specs_clean.csv
+  03_EDA.ipynb               exploratory analysis
+  04_CNN*.ipynb              CNN on mel spectrograms (dated runs, 82%–85%)
+  00-Test-Simple-CNN.ipynb, 05_CNN_Exploration.ipynb   experiments
+image/ confusion matrices used below
+```
+
 ### Features used: 
 * FFT (Fast Fourier Transform):
   * F1-score: ~ 50%.
@@ -61,13 +79,16 @@ invain@u1804$ conda activate python36
     * You can also get the GTZAN dataset (*.wav) at http://opihi.cs.uvic.ca/sound/genres.tar.gz
   * Extract into a suitable directory: WORK_DIR (e.g., /work2/final/music-genre-class-f1-score/genres.backup/)
 
+* Python packages: `scipy`, `numpy`, `python_speech_features`, `scikit-learn`, `matplotlib`, `lightgbm`
+  (`run.sh` can install the conda packages when `INSTALL_PACKS=1`); `convert-to-wav.py` needs `sox`.
+* `run.sh` expects the dataset at `svm/genres.backup/<genre>/*.wav` (run it from `svm/`).
 * Execute the "**run.sh**" file to do a feature task with FFT & MFCC:
   * Run the "extract-features-FFT.py" file on each dataset sub-directory of WORK_DIR.
   * Run the "extract-features-MFCC.py" file on each dataset sub-directory of WORK_DIR.
 
 * Jupyter Notebooks
-  * Train and Classify with the "**"train-classify.ipynb"**" file
-  * Run train-classify.ipynb with an interactive Jupyter-notebook software.
+  * Train and Classify with a "**train-classify-2020*.ipynb**" notebook (e.g. `train-classify-20200523-1900.ipynb`).
+  * Run it with an interactive Jupyter-notebook software.
   * Then, calculate a precision, recall, and F1-score for performance evaluation.
 
 * Confusion Matrix
@@ -96,8 +117,10 @@ weighted avg       0.79      0.78      0.78       150
 * Download a dataset for a training:
 **IMPORTANT NOTE:** the data was too large to store on GitHub.
 After downloading the data (*.wav), I combined all of the files into a single folder called "wavfiles." 
-For the code to run, this folder must be placed in the empty "data" folder. 
+For the code to run, this folder must be placed in a "data" folder at the repository root
+(the notebooks read `../data/wavfiles` relative to `cnn/`; create `data/` yourself, it is not tracked).
 All of the csv files are also set to be exported to this folder.
+* Python packages: `librosa`, `numpy`, `pandas`, `matplotlib`, `seaborn`, `scikit-learn`, `tensorflow`, `keras`.
  
 * Jupyter Notebooks
   * Data Gathering
@@ -110,7 +133,7 @@ All of the csv files are also set to be exported to this folder.
 
 ![Confusion Matrix for CNN](./image/confusion-matrix-dl.png)
 
-* F1-score of SVM
+* F1-score of CNN
 ```bash
               precision    recall  f1-score   support
 
@@ -127,6 +150,10 @@ weighted avg       0.85      0.85      0.85       120
 ```
 
 
+
+## License
+
+Apache License 2.0 (see [LICENSE](LICENSE)).
 
 ## Reference
 
