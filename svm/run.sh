@@ -10,7 +10,9 @@
 #  - Features used: FFT (Fast Fourier Transform), MFCC(Mel-Frequency Cepstral Coefficients)
 #  - Classifier: Logistic Regression Classifier, KNeighbors Classifier
 #
-INSTALL_PACKS=0
+set -e
+INSTALL_PACKS=${INSTALL_PACKS:-0}
+cd -- "$(dirname -- "$0")"
 
 # Install required python packages
 
@@ -24,22 +26,26 @@ if [[ $INSTALL_PACKS -eq 1 ]]; then
 fi
 
 echo -e "Initializing the .wav files from genres.backup folder..."
+for genre in classical hiphop jazz metal pop rock; do
+    if [[ ! -d "genres.backup/$genre" ]]; then
+        echo "Missing source directory: genres.backup/$genre" >&2
+        exit 1
+    fi
+done
 rm -rf ./genres.FFT
 rm -rf ./genres.MFCC
 cp -arfp genres.backup/ genres.FFT
 cp -arfp genres.backup/ genres.MFCC
 
-CURRENT_DIR=`pwd`
+CURRENT_DIR=$(pwd)
 echo -e "Creating a genres.FFT folder from genres.backup folder..."
-python3 extract-features-FFT.py  ${CURRENT_DIR}/genres.FFT/classical/  ${CURRENT_DIR}/genres.FFT/hiphop/  ${CURRENT_DIR}/genres.FFT/jazz/  ${CURRENT_DIR}/genres.FFT/metal/  ${CURRENT_DIR}/genres.FFT/pop/  ${CURRENT_DIR}/genres.FFT/rock/  
-if [[ $? -ne 0 ]]; then
+if ! python3 extract-features-FFT.py  "${CURRENT_DIR}/genres.FFT/classical/"  "${CURRENT_DIR}/genres.FFT/hiphop/"  "${CURRENT_DIR}/genres.FFT/jazz/"  "${CURRENT_DIR}/genres.FFT/metal/"  "${CURRENT_DIR}/genres.FFT/pop/"  "${CURRENT_DIR}/genres.FFT/rock/"; then
     echo -e "Oooops. The task (FFT) is failed. Please fix this issue."
     exit 1
 fi
 
 echo -e "Creating a genres.MFCC folder from genres.backup folder..."
-python3 extract-features-MFCC.py  ${CURRENT_DIR}/genres.MFCC/classical/  ${CURRENT_DIR}/genres.MFCC/hiphop/  ${CURRENT_DIR}/genres.MFCC/jazz/  ${CURRENT_DIR}/genres.MFCC/metal/  ${CURRENT_DIR}/genres.MFCC/pop/  ${CURRENT_DIR}/genres.MFCC/rock/  
-if [[ $? -ne 0 ]]; then
+if ! python3 extract-features-MFCC.py  "${CURRENT_DIR}/genres.MFCC/classical/"  "${CURRENT_DIR}/genres.MFCC/hiphop/"  "${CURRENT_DIR}/genres.MFCC/jazz/"  "${CURRENT_DIR}/genres.MFCC/metal/"  "${CURRENT_DIR}/genres.MFCC/pop/"  "${CURRENT_DIR}/genres.MFCC/rock/"; then
     echo -e "Oooops. The task (MFCC) is failed. Please fix this issue."
     exit 1
 fi

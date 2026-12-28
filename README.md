@@ -21,8 +21,8 @@ This repository consists of development code that classifies music genre accordi
 ### Repository structure
 ```
 svm/   Classical ML pipeline
-  convert-to-wav.py          .au -> .wav with sox (deletes the .au files)
-  extract-features-FFT.py    writes <file>.fft.npy (first 10,000 FFT magnitudes)
+  convert-to-wav.py          .au -> .wav with sox (deletes only successfully converted .au files; refuses overwrite)
+  extract-features-FFT.py    writes <file>.fft.npy (10,000 FFT magnitudes (short clips zero-padded))
   extract-features-MFCC.py   writes <file>.ceps.npy (python_speech_features MFCC)
   plot_spectrogram.py        spectrogram grid of a directory -> Spectrogram.png
   run.sh                     copies ./genres.backup to genres.FFT / genres.MFCC and extracts features
@@ -81,7 +81,7 @@ invain@u1804$ conda activate python36
 
 * Python packages: `scipy`, `numpy`, `python_speech_features`, `scikit-learn`, `matplotlib`, `lightgbm`
   (`run.sh` can install the conda packages when `INSTALL_PACKS=1`); `convert-to-wav.py` needs `sox`.
-* `run.sh` expects the dataset at `svm/genres.backup/<genre>/*.wav` (run it from `svm/`).
+* `run.sh` expects the dataset at `svm/genres.backup/<genre>/*.wav` (the script runs relative to its own directory). It recreates the two feature directories; the backup remains unchanged. Feature extractors process only WAV files and can be rerun without interpreting generated feature files as audio. MFCC uses the actual WAV sample rate.
 * Execute the "**run.sh**" file to do a feature task with FFT & MFCC:
   * Run the "extract-features-FFT.py" file on each dataset sub-directory of WORK_DIR.
   * Run the "extract-features-MFCC.py" file on each dataset sub-directory of WORK_DIR.

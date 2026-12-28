@@ -9,21 +9,22 @@ $ python extract-features-FFT.py train_dir_path_1 train_dir_path_2 ... train_dir
 Where train_dir_path_i consists of .wav files.
 
 NOTE:
-1. Use ONLY absolute paths. 
+1. Relative and absolute directory paths are supported.
 """
 
 import scipy
 import scipy.io.wavfile
 import os
 import sys
-import glob
 import numpy as np
 
 # Extracts frequencies from a wavile and stores in a file
 def create_fft(wavfile): 
 	sample_rate, song_array = scipy.io.wavfile.read(wavfile)
 	# np.fft.fft: calling the scipy.fft module (scipy >= 1.4) is not a function call
-	fft_features = abs(np.fft.fft(song_array[:10000]))
+	if song_array.ndim > 1:
+		song_array = song_array.astype(float).mean(axis=1)
+	fft_features = abs(np.fft.fft(song_array[:10000], n=10000))
 	base_fn, ext = os.path.splitext(wavfile)
 	data_fn = base_fn + ".fft"
 	np.save(data_fn, fft_features)
@@ -32,12 +33,10 @@ def create_fft(wavfile):
 def main():
 	train_dirs = sys.argv[1:]
 	for train_dir in train_dirs:
-		os.chdir(train_dir)
-		for wavfile in os.listdir(train_dir):
-			# print(wavfile)
-			create_fft(wavfile)
-		# os.system("rm *.wav")
-		# os.system("ls")
+		for name in sorted(os.listdir(train_dir)):
+			wavfile = os.path.join(train_dir, name)
+			if os.path.isfile(wavfile) and name.lower().endswith(".wav"):
+				create_fft(wavfile)
 
 
 if __name__ == "__main__":

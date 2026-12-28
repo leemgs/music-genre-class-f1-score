@@ -1,43 +1,38 @@
-"""Converts .au to .wav file using the sox tool.
+"""Convert .au files to .wav using sox.
 
-IN: Paths to directory consisting of .au files.
-OUT: Complete conversion of files in respective directories passed as inputs.
+Usage: python convert-to-wav.py path_dir_1 path_dir_2 ...
 
-Run instructions:
-$ python convert-to-wav.py path_dir_1 path_dir_2 ... path_dir_N
-
-Where path_dir_i consists of .au files to be converted
-
-NOTE: 
-1. .au files will be DELETED. Make sure you have a backup of it to be safe.
-2. Use ONLY absolute paths.
-3. Run as per instruction or will lead to disastrous results
+Only successfully converted .au files are deleted. Existing WAV files
+are not overwritten; retain a backup before running the converter.
 """
 
-import sys
 import os
+import subprocess
+import sys
+import tempfile
 
-# Store all command line args in genre_dirs
-genre_dirs = sys.argv[1:]
 
-for genre_dir in genre_dirs:
-	# change directory to genre_dir
-	os.chdir(genre_dir)
+def convert_directory(directory):
+    for name in sorted(os.listdir(directory)):
+        source = os.path.abspath(os.path.join(directory, name))
+        if not os.path.isfile(source) or not name.lower().endswith(".au"):
+            continue
+        target = os.path.splitext(source)[0] + ".wav"
+        if os.path.lexists(target):
+            raise FileExistsError(target)
+        fd, temporary = tempfile.mkstemp(suffix=".wav", dir=directory)
+        os.close(fd)
+        try:
+            subprocess.run(["sox", source, temporary], check=True)
+            if not os.path.getsize(temporary):
+                raise RuntimeError("sox produced an empty output: " + source)
+            os.link(temporary, target)
+            os.remove(source)
+        finally:
+            os.remove(temporary)
 
-	# echo contents before altering
-	print('Contents of ' + genre_dir + ' before conversion: ')
-	os.system("ls")
 
-	# loop through each file in current dir
-	for file in os.listdir(genre_dir):
-		# SOX
-		os.system("sox " + str(file) + " " + str(file[:-3]) + ".wav")
-	
-	# delete .au from current dir
-	os.system("rm *.au")
-	# echo contents of current dir
-	print('After conversion:')
-	os.system("ls")
-	print('\n')
-
-print("Conversion complete. Check respective directories.")
+if __name__ == "__main__":
+    for directory in sys.argv[1:]:
+        convert_directory(directory)
+    print("Conversion complete. Check respective directories.")
