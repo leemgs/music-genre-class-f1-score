@@ -40,7 +40,7 @@ for wavfile in wavfiles:
 
 i = 1  # plot number
 # Plot spectrogram for each wave_file
-for song_id, song_array, sampling_rate in zip(wave_files, song_arrays, sampling_rates):
+for song_id, song_array, sampling_rate in zip(wavfiles, song_arrays, sampling_rates):
     # Create subplots
     plt.subplot(6, 3, i)
     i += 1

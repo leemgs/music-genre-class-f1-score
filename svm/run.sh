@@ -48,5 +48,4 @@ fi
 echo -e ""
 echo -e ""
 echo -e "All preparation is finished. Now, run the below statement. !!!!"
-echo -e "Method1: ubuntu18.04$ python train-classify.py  genres.FFT/ genres.MFCC/"
-echo -e "Method2: ubuntu18.04$ jupyter-notebook train-classify.ipynb"
+echo -e "ubuntu18.04$ jupyter-notebook train-classify-20200523-1900.ipynb   (or another train-classify-*.ipynb)"

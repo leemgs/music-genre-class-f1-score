@@ -22,7 +22,8 @@ import numpy as np
 # Extracts frequencies from a wavile and stores in a file
 def create_fft(wavfile): 
 	sample_rate, song_array = scipy.io.wavfile.read(wavfile)
-	fft_features = abs(scipy.fft(song_array[:10000]))
+	# np.fft.fft: calling the scipy.fft module (scipy >= 1.4) is not a function call
+	fft_features = abs(np.fft.fft(song_array[:10000]))
 	base_fn, ext = os.path.splitext(wavfile)
 	data_fn = base_fn + ".fft"
 	np.save(data_fn, fft_features)
